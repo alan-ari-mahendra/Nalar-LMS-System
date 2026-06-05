@@ -12,13 +12,13 @@
   --font-body: var(--font-geist-sans), "Geist", system-ui, sans-serif;
   --font-label: var(--font-geist-sans), "Geist", system-ui, sans-serif;
 
-  /* Core colors — Obsidian theme */
-  --color-primary: #a78bfa;
-  --color-primary-container: #7c3aed;
-  --color-primary-fixed: #ede9fe;
-  --color-primary-fixed-dim: #c4b5fd;
-  --color-on-primary: #0a0012;
-  --color-on-primary-container: #ede9fe;
+  /* Core colors — Sage Green theme */
+  --color-primary: #529b77;
+  --color-primary-container: #1b4332;
+  --color-primary-fixed: #d8f3dc;
+  --color-primary-fixed-dim: #b7e4c7;
+  --color-on-primary: #081c15;
+  --color-on-primary-container: #d8f3dc;
 
   --color-background: #09090b;
   --color-on-background: #fafafa;
