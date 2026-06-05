@@ -1,10 +1,11 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState, useTransition, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { markLessonComplete } from "@/lib/actions/progress"
 import { submitQuizAttempt } from "@/lib/actions/quiz"
+import { getLessonSummary } from "@/lib/actions/ai"
 import { Avatar } from "@/components/shared/Avatar"
 import { ProgressBar } from "@/components/shared/ProgressBar"
 import { VideoPlayer } from "@/components/player/VideoPlayer"
@@ -52,6 +53,45 @@ export default function VideoPlayerPage({
   const totalLessons = course.chapters.reduce((sum, ch) => sum + ch.lessons.length, 0)
   const progressPct = Math.round((completedLessonIds.length / totalLessons) * 100)
   const [activeTab, setActiveTab] = useState<Tab>("overview")
+  const [summary, setSummary] = useState<string | null>(null)
+  const [isLoadingSummary, setIsLoadingSummary] = useState(false)
+  const [isSummaryOpen, setIsSummaryOpen] = useState(false)
+  const [summaryError, setSummaryError] = useState<string | null>(null)
+
+  // Reset summary states when lesson changes
+  useEffect(() => {
+    setSummary(null)
+    setIsLoadingSummary(false)
+    setIsSummaryOpen(false)
+    setSummaryError(null)
+  }, [lesson.id])
+
+  async function handleGenerateSummary() {
+    setIsLoadingSummary(true)
+    setSummaryError(null)
+    setIsSummaryOpen(true) // Open accordion to show loading state
+
+    try {
+      const res = await getLessonSummary(lesson.id)
+      if (res.success) {
+        setSummary(res.summary)
+      } else {
+        setSummaryError(res.error)
+      }
+    } catch (err: any) {
+      setSummaryError(err?.message || "An unexpected error occurred.")
+    } finally {
+      setIsLoadingSummary(false)
+    }
+  }
+
+  function handleSummaryClick() {
+    if (summary || summaryError) {
+      setIsSummaryOpen(!isSummaryOpen)
+      return
+    }
+    handleGenerateSummary()
+  }
 
   const router = useRouter()
   const [isCompleting, startComplete] = useTransition()
@@ -249,6 +289,22 @@ export default function VideoPlayerPage({
                 </p>
               </div>
               <div className="flex items-center gap-3 shrink-0 flex-wrap">
+                <button
+                  onClick={handleSummaryClick}
+                  disabled={isLoadingSummary}
+                  className={`px-4 py-2.5 rounded-lg font-bold flex items-center gap-2 border transition-all ${
+                    isSummaryOpen && summary
+                      ? "border-primary/50 bg-primary/20 text-primary"
+                      : "border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 hover:border-primary/50"
+                  } disabled:opacity-50`}
+                >
+                  {isLoadingSummary ? (
+                    <span className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+                  ) : (
+                    <span className="material-symbols-outlined !text-sm">auto_awesome</span>
+                  )}
+                  AI Summary (TL;DR)
+                </button>
                 {prevHref && (
                   <Link
                     href={prevHref}
@@ -285,6 +341,69 @@ export default function VideoPlayerPage({
                 )}
               </div>
             </div>
+
+            {/* AI Summary Accordion */}
+            {(isLoadingSummary || summary || summaryError) && (
+              <div className="mb-8 bg-surface-container border border-primary/20 rounded-2xl overflow-hidden transition-all duration-300">
+                {/* Header */}
+                <button
+                  onClick={() => setIsSummaryOpen(!isSummaryOpen)}
+                  className="w-full px-5 py-4 flex items-center justify-between font-bold text-sm text-primary hover:bg-primary/5 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-primary animate-pulse">auto_awesome</span>
+                    <span>AI Summary (TL;DR)</span>
+                  </div>
+                  <span className={`material-symbols-outlined transition-transform duration-300 ${isSummaryOpen ? "rotate-180" : ""}`}>
+                    keyboard_arrow_down
+                  </span>
+                </button>
+
+                {/* Collapsible Content */}
+                <div className={`grid transition-all duration-300 ease-in-out ${isSummaryOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                  <div className="overflow-hidden border-t border-outline-variant/30">
+                    <div className="px-5 pb-5 pt-4 text-on-surface-variant text-sm leading-relaxed">
+                      {isLoadingSummary ? (
+                        <div className="space-y-3 animate-pulse py-2">
+                          <div className="h-3 bg-surface-container-high rounded w-5/6" />
+                          <div className="h-3 bg-surface-container-high rounded w-4/5" />
+                          <div className="h-3 bg-surface-container-high rounded w-2/3" />
+                        </div>
+                      ) : summaryError ? (
+                        <div className="text-error flex items-center gap-2 py-2">
+                          <span className="material-symbols-outlined text-error">error</span>
+                          <span>{summaryError}</span>
+                        </div>
+                      ) : (
+                        <div className="space-y-3 py-1">
+                          {summary?.split("\n").map((line, idx) => {
+                            const trimmed = line.trim()
+                            if (!trimmed) return null
+                            if (trimmed.startsWith("*") || trimmed.startsWith("-")) {
+                              const content = trimmed.substring(1).trim()
+                              return (
+                                <div key={idx} className="flex items-start gap-3">
+                                  <span className="material-symbols-outlined text-primary shrink-0 mt-1.5" style={{ fontSize: "6px" }}>circle</span>
+                                  <div
+                                    className="text-on-surface-variant text-sm font-medium leading-relaxed"
+                                    dangerouslySetInnerHTML={{
+                                      __html: content
+                                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-on-surface font-bold">$1</strong>')
+                                        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                                    }}
+                                  />
+                                </div>
+                              )
+                            }
+                            return <p key={idx}>{line}</p>
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Tabs */}
             <div className="border-b border-outline-variant flex gap-8 mb-6">

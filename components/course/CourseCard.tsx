@@ -28,14 +28,14 @@ export function CourseCard({
     return (
       <Link
         href={`/courses/${course.slug}`}
-        className="group flex gap-4 bg-surface-container border border-outline-variant rounded-xl p-3 hover:border-primary/50 transition-all"
+        className="group flex gap-4 bg-surface-container border border-outline-variant rounded-2xl p-3 hover:border-primary/50 hover:shadow-[0_4px_20px_rgba(82,155,119,0.08)] transition-all"
       >
-        <div className="relative w-32 h-20 shrink-0 rounded-lg overflow-hidden">
+        <div className="relative aspect-video w-32 shrink-0 rounded-xl overflow-hidden">
           <Image
             src={course.thumbnailUrl}
             alt={course.title}
             fill
-            className="object-cover"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         </div>
         <div className="flex-1 min-w-0">
@@ -58,15 +58,15 @@ export function CourseCard({
   return (
     <Link
       href={`/courses/${course.slug}`}
-      className="group bg-surface-container border border-outline-variant rounded-xl overflow-hidden hover:border-primary/50 transition-all flex flex-col"
+      className="group bg-surface-container border border-outline-variant rounded-2xl p-4 hover:border-primary/50 hover:shadow-[0_8px_30px_rgba(82,155,119,0.12)] transition-all flex flex-col gap-4"
     >
       {/* Thumbnail */}
-      <div className="relative aspect-video overflow-hidden">
+      <div className="relative aspect-video rounded-xl overflow-hidden shrink-0">
         <Image
           src={course.thumbnailUrl}
           alt={course.title}
           fill
-          className="object-cover"
+          className="object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute top-3 left-3">
           <CourseBadge label={course.category.name} variant="category" />
@@ -82,23 +82,23 @@ export function CourseCard({
       </div>
 
       {/* Content */}
-      <div className="p-4 flex flex-col flex-1">
+      <div className="flex flex-col flex-1 gap-2">
         <h3 className="text-sm font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2">
           {course.title}
         </h3>
 
-        <p className="text-xs text-on-surface-variant mt-1">
+        <p className="text-xs text-on-surface-variant">
           {course.instructor.fullName}
         </p>
 
-        <div className="flex items-center gap-2 mt-2">
+        <div className="flex items-center gap-2 mt-1">
           <RatingStars rating={course.rating} size="sm" />
           <span className="text-xs text-on-surface-variant">
             {course.rating.toFixed(1)}
           </span>
         </div>
 
-        <div className="flex items-center justify-between mt-auto pt-3">
+        <div className="flex items-center justify-between mt-auto pt-2 border-t border-outline-variant/30">
           <span className="text-sm font-bold text-on-surface">
             {formatPrice(course.price)}
           </span>

@@ -109,8 +109,8 @@ function EnrollmentCard({ enrollment }: { enrollment: EnrollmentWithNext }) {
     : `/courses/${enrollment.course.slug}`
 
   return (
-    <div className="group bg-surface-container border border-outline-variant rounded-xl overflow-hidden hover:border-primary/50 transition-all flex flex-col">
-      <div className="relative aspect-video overflow-hidden">
+    <div className="group bg-surface-container border border-outline-variant rounded-2xl p-4 hover:border-primary/50 hover:shadow-[0_8px_30px_rgba(82,155,119,0.12)] transition-all flex flex-col gap-4">
+      <div className="relative aspect-video rounded-xl overflow-hidden shrink-0">
         <Image
           src={enrollment.course.thumbnailUrl}
           alt={enrollment.course.title}
@@ -125,9 +125,9 @@ function EnrollmentCard({ enrollment }: { enrollment: EnrollmentWithNext }) {
         )}
       </div>
 
-      <div className="p-5 flex flex-col flex-1 gap-3">
+      <div className="flex flex-col flex-1 gap-3">
         <div>
-          <h3 className="text-base font-bold text-on-surface line-clamp-2">
+          <h3 className="text-base font-bold text-on-surface line-clamp-2 group-hover:text-primary transition-colors">
             {enrollment.course.title}
           </h3>
           <p className="text-xs text-on-surface-variant mt-1">

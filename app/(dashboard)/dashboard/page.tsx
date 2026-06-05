@@ -97,26 +97,26 @@ export default async function StudentDashboardPage() {
           {enrollments.map((enrollment) => (
             <div
               key={enrollment.id}
-              className="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col sm:flex-row group"
+              className="bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col sm:flex-row gap-4 hover:border-primary/50 hover:shadow-[0_4px_20px_rgba(82,155,119,0.06)] transition-all group"
             >
-              <div className="w-full sm:w-48 h-32 sm:h-auto overflow-hidden relative shrink-0">
+              <div className="relative aspect-video w-full sm:w-48 rounded-xl overflow-hidden shrink-0">
                 <Image
                   src={enrollment.course.thumbnailUrl}
                   alt={enrollment.course.title}
                   fill
-                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </div>
-              <div className="flex-1 p-5 space-y-4">
+              <div className="flex-1 flex flex-col justify-between gap-4">
                 <div>
-                  <h4 className="font-bold text-on-surface leading-tight line-clamp-2">
+                  <h4 className="font-bold text-on-surface leading-tight line-clamp-2 group-hover:text-primary transition-colors">
                     {enrollment.course.title}
                   </h4>
-                  <p className="text-sm text-on-surface-variant mt-1">
+                  <p className="text-xs text-on-surface-variant mt-1">
                     {enrollment.course.instructor.fullName}
                   </p>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex justify-between text-xs font-bold">
                     <span className="text-on-surface-variant">Progress</span>
                     <span className="text-primary">{enrollment.progressPercent}%</span>
