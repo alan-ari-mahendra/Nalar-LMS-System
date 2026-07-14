@@ -60,6 +60,7 @@ export function LoginForm() {
               name="email"
               type="email"
               required
+              defaultValue="user.test@learnify.com"
               placeholder="you@example.com"
               className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
             />
@@ -83,6 +84,7 @@ export function LoginForm() {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
+                defaultValue="Password1"
                 placeholder="••••••••"
                 className="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 pr-12 text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
               />
